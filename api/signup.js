@@ -1,5 +1,6 @@
 import { sql } from "@vercel/postgres";
 import bcrypt from "bcryptjs";
+import { passwordError } from "./_lib/passwordPolicy.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -13,8 +14,9 @@ export default async function handler(req, res) {
     return res.status(400).json({ message: "이메일, 이름, 소속, 비밀번호를 모두 입력해주세요." });
   }
 
-  if (password.length < 8) {
-    return res.status(400).json({ message: "비밀번호는 8자 이상이어야 합니다." });
+  const invalidPassword = passwordError(password);
+  if (invalidPassword) {
+    return res.status(400).json({ message: invalidPassword });
   }
 
   const normalizedEmail = String(email).trim().toLowerCase();

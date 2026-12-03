@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { PASSWORD_HINT, passwordError } from "../utils/passwordPolicy";
 
 export default function ProfileModal({ onClose }) {
   const { user, updateProfile } = useAuth();
@@ -20,8 +21,9 @@ export default function ProfileModal({ onClose }) {
       setError("소속을 입력해주세요.");
       return;
     }
-    if (password && password.length < 8) {
-      setError("비밀번호는 8자 이상이어야 합니다.");
+    const invalidPassword = password ? passwordError(password) : null;
+    if (invalidPassword) {
+      setError(invalidPassword);
       return;
     }
 
@@ -96,6 +98,7 @@ export default function ProfileModal({ onClose }) {
               placeholder="변경하지 않으려면 비워두세요"
               className="w-full bg-gray-50 border border-gray-300 rounded-lg focus:border-blue-700 focus:ring-0 text-sm px-4 py-2.5 transition-all"
             />
+            <p className="mt-1.5 text-xs text-gray-500">{PASSWORD_HINT}</p>
           </div>
 
           <button

@@ -5,6 +5,7 @@ import LandingPage from "./pages/LandingPage";
 import Intro from "./pages/Intro";
 import Community from "./pages/Community";
 import ManualBoard from "./pages/ManualBoard";
+import { ADMIN_PATH } from "./utils/adminPath";
 
 // WorkManual/CultureManual pull in CKEditor 5 (~1.2MB), which otherwise
 // ships in every route's bundle. Lazy-load just these two so that cost is
@@ -85,7 +86,7 @@ export default function App() {
         }
       />
       <Route
-        path="/admin"
+        path={ADMIN_PATH}
         element={
           <RequireAdmin>
             <Suspense fallback={<PageLoading />}>

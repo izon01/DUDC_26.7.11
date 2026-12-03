@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import AuthModal from "./AuthModal";
 import ProfileModal from "./ProfileModal";
+import { ADMIN_PATH } from "../utils/adminPath";
 
 const NAV_ITEMS = [
   { label: "DUDC소개", path: "/intro" },
@@ -12,7 +13,7 @@ const NAV_ITEMS = [
   { label: "커뮤니티", path: "/community" },
 ];
 
-const ADMIN_NAV_ITEM = { label: "관리", path: "/admin" };
+const ADMIN_NAV_ITEM = { label: "관리", path: ADMIN_PATH };
 
 export default function Header() {
   const { pathname } = useLocation();

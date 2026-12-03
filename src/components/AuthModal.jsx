@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { PASSWORD_HINT, PASSWORD_MIN_LENGTH, passwordError } from "../utils/passwordPolicy";
 
 const DASHBOARD_PATH = "/intro";
 
@@ -49,8 +50,9 @@ export default function AuthModal({ onClose, initialMode = "login" }) {
         onClose();
         navigate(DASHBOARD_PATH, { replace: true });
       } else {
-        if (fields.password.length < 8) {
-          throw new Error("비밀번호는 8자 이상이어야 합니다.");
+        const invalidPassword = passwordError(fields.password);
+        if (invalidPassword) {
+          throw new Error(invalidPassword);
         }
         await signup(fields);
         setInfoMessage("가입이 완료되었습니다. 로그인해주세요.");
@@ -199,10 +201,10 @@ export default function AuthModal({ onClose, initialMode = "login" }) {
               id="auth-password"
               type="password"
               required
-              minLength={8}
+              minLength={mode === "signup" ? PASSWORD_MIN_LENGTH : undefined}
               value={fields.password}
               onChange={(e) => updateField("password", e.target.value)}
-              placeholder="8자 이상 입력해주세요"
+              placeholder={mode === "signup" ? PASSWORD_HINT : "비밀번호를 입력해주세요"}
               className="w-full bg-surface-container-lowest border-2 border-outline-variant rounded-xl focus:border-primary focus:ring-0 text-body-md px-4 py-2.5 transition-all"
             />
           </div>

@@ -9,7 +9,7 @@ dist-ssr
 .DS_Store
 
 # Claude Code local settings
-.claude/settings.local.json
+.claude/
 
 # Logs
 npm-debug.log*

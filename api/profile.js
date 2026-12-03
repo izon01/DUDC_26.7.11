@@ -1,6 +1,7 @@
 import { sql } from "@vercel/postgres";
 import bcrypt from "bcryptjs";
 import { requireAuth } from "./_lib/auth.js";
+import { passwordError } from "./_lib/passwordPolicy.js";
 
 export default async function handler(req, res) {
   if (req.method !== "PUT") {
@@ -19,8 +20,9 @@ export default async function handler(req, res) {
   if (affiliation !== undefined && affiliation !== null && !String(affiliation).trim()) {
     return res.status(400).json({ message: "소속을 입력해주세요." });
   }
-  if (password && password.length < 8) {
-    return res.status(400).json({ message: "비밀번호는 8자 이상이어야 합니다." });
+  const invalidPassword = password ? passwordError(password) : null;
+  if (invalidPassword) {
+    return res.status(400).json({ message: invalidPassword });
   }
 
   try {
