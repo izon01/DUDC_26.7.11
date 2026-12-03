@@ -12,7 +12,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "POST") {
-    const user = requireAuth(req, res);
+    const user = await requireAuth(req, res);
     if (!user) return;
 
     const { postId, content } = req.body ?? {};
@@ -43,7 +43,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "DELETE") {
-    const user = requireAuth(req, res);
+    const user = await requireAuth(req, res);
     if (!user) return;
 
     const { id } = req.query;

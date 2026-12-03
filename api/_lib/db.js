@@ -1,6 +1,22 @@
 import { sql } from "@vercel/postgres";
 
 let schemaReady = null;
+let userStatusReady = null;
+
+// Sign-ups wait for an admin ('pending') before they can log in. Kept apart
+// from ensureSchema so login and the per-request account check can afford it;
+// accounts that existed before this column default to 'active'.
+export function ensureUserStatus() {
+  if (!userStatusReady) {
+    userStatusReady = sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'active'`.catch(
+      (error) => {
+        userStatusReady = null;
+        throw error;
+      }
+    );
+  }
+  return userStatusReady;
+}
 
 // Lazily creates the content tables on first use so a fresh deploy doesn't
 // need a separate manual migration step. Cheap no-op once the tables exist.

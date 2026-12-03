@@ -5,7 +5,7 @@ import { requireAdmin } from "../_lib/auth.js";
 const STATUSES = ["received", "in_progress", "done"];
 
 export default async function handler(req, res) {
-  const admin = requireAdmin(req, res);
+  const admin = await requireAdmin(req, res);
   if (!admin) return;
 
   try {

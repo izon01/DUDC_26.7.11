@@ -1,6 +1,7 @@
 import { sql } from "@vercel/postgres";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { ensureUserStatus } from "./_lib/db.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -22,8 +23,9 @@ export default async function handler(req, res) {
   const normalizedEmail = String(email).trim().toLowerCase();
 
   try {
+    await ensureUserStatus();
     const result = await sql`
-      SELECT id, email, name, affiliation, password, role
+      SELECT id, email, name, affiliation, password, role, status
       FROM users
       WHERE email = ${normalizedEmail}
     `;
@@ -36,6 +38,10 @@ export default async function handler(req, res) {
     const isValid = await bcrypt.compare(password, user.password);
     if (!isValid) {
       return res.status(401).json({ message: "이메일 또는 비밀번호가 올바르지 않습니다." });
+    }
+
+    if (user.status !== "active") {
+      return res.status(403).json({ message: "관리자 승인 대기 중입니다. 승인 후 로그인할 수 있습니다." });
     }
 
     const token = jwt.sign(

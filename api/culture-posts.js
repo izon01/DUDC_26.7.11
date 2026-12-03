@@ -22,7 +22,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "GET") {
-    if (!requireAuth(req, res)) return;
+    if (!await requireAuth(req, res)) return;
 
     try {
       // `?latest=<n>` is the home page's light read: just the newest n pages
@@ -52,7 +52,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "POST") {
-    const admin = requireAdmin(req, res);
+    const admin = await requireAdmin(req, res);
     if (!admin) return;
 
     const { title, bodyHtml, checkPoints, type: rawType } = req.body ?? {};
@@ -84,7 +84,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "PUT") {
-    const admin = requireAdmin(req, res);
+    const admin = await requireAdmin(req, res);
     if (!admin) return;
 
     const { id } = req.query;
@@ -148,7 +148,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "DELETE") {
-    const admin = requireAdmin(req, res);
+    const admin = await requireAdmin(req, res);
     if (!admin) return;
 
     const { id } = req.query;

@@ -319,6 +319,24 @@ export default function Admin() {
     }
   }
 
+  async function approveUser(targetUser) {
+    setPendingUserId(targetUser.id);
+    try {
+      const res = await fetch(`/api/admin/users?id=${targetUser.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ status: "active" }),
+      });
+      const data = await parseJsonSafely(res);
+      if (!res.ok) throw new Error(data.message || "가입 승인에 실패했습니다.");
+      setUsers((prev) => prev.map((u) => (u.id === targetUser.id ? data.user : u)));
+    } catch (error) {
+      window.alert(error.message);
+    } finally {
+      setPendingUserId(null);
+    }
+  }
+
   async function deleteUser(targetUser) {
     const confirmed = window.confirm(
       `"${targetUser.name}"(${targetUser.email}) 계정을 정말 삭제하시겠습니까?\n이 작업은 되돌릴 수 없습니다.`
@@ -340,6 +358,10 @@ export default function Admin() {
       setPendingUserId(null);
     }
   }
+
+  const waitingCount = users.filter((u) => u.status === "pending").length;
+  // Sign-ups awaiting approval go to the top of the list.
+  const sortedUsers = [...users].sort((a, b) => Number(b.status === "pending") - Number(a.status === "pending"));
 
   return (
     <div className="min-h-screen w-full flex flex-col bg-gray-50 text-on-surface">
@@ -373,6 +395,14 @@ export default function Admin() {
                   }
                 >
                   {tab.label}
+                  {tab.key === "users" && waitingCount > 0 && (
+                    <span
+                      className="ml-2 px-2 py-0.5 rounded-full bg-red-500 text-white text-xs align-middle"
+                      title="승인 대기"
+                    >
+                      {waitingCount}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
@@ -491,9 +521,10 @@ export default function Admin() {
                       </tr>
                     </thead>
                     <tbody>
-                      {users.map((u) => {
+                      {sortedUsers.map((u) => {
                         const isSelf = u.id === currentUser.id;
                         const isPending = pendingUserId === u.id;
+                        const isWaiting = u.status === "pending";
                         return (
                           <tr key={u.id} className="border-b border-gray-50 last:border-0 hover:bg-gray-50/50">
                             <td className="px-6 py-3 whitespace-nowrap">
@@ -511,11 +542,24 @@ export default function Admin() {
                               >
                                 {ROLE_LABELS[u.role] ?? u.role}
                               </span>
+                              {isWaiting && (
+                                <span className="ml-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700 text-xs font-bold">
+                                  승인 대기
+                                </span>
+                              )}
                             </td>
                             <td className="px-6 py-3 text-gray-500 whitespace-nowrap">{formatDate(u.createdAt)}</td>
                             <td className="px-6 py-3">
                               <div className="flex items-center justify-end gap-2">
-                                {u.role === "admin" ? (
+                                {isWaiting ? (
+                                  <button
+                                    onClick={() => approveUser(u)}
+                                    disabled={isPending}
+                                    className="px-3 py-1.5 rounded-lg bg-primary text-white text-xs font-bold whitespace-nowrap hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
+                                  >
+                                    승인
+                                  </button>
+                                ) : u.role === "admin" ? (
                                   <button
                                     onClick={() => updateRole(u, "user")}
                                     disabled={isSelf || isPending}

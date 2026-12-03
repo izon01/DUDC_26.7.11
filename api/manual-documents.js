@@ -150,7 +150,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "GET") {
-    if (!requireAuth(req, res)) return;
+    if (!await requireAuth(req, res)) return;
 
     try {
       let documents;
@@ -171,7 +171,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "POST") {
-    const admin = requireAdmin(req, res);
+    const admin = await requireAdmin(req, res);
     if (!admin) return;
 
     const { title, category, filename, dataUrl, revisionDate, revisionType } = req.body ?? {};
@@ -217,7 +217,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "PUT") {
-    const admin = requireAdmin(req, res);
+    const admin = await requireAdmin(req, res);
     if (!admin) return;
 
     const { id, file } = req.query;
@@ -324,7 +324,7 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "DELETE") {
-    const admin = requireAdmin(req, res);
+    const admin = await requireAdmin(req, res);
     if (!admin) return;
 
     const { id, file } = req.query;

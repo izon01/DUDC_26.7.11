@@ -1,6 +1,7 @@
 import { sql } from "@vercel/postgres";
 import bcrypt from "bcryptjs";
 import { passwordError } from "./_lib/passwordPolicy.js";
+import { ensureUserStatus } from "./_lib/db.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -22,6 +23,7 @@ export default async function handler(req, res) {
   const normalizedEmail = String(email).trim().toLowerCase();
 
   try {
+    await ensureUserStatus();
     const existing = await sql`SELECT id FROM users WHERE email = ${normalizedEmail}`;
     if (existing.rows.length > 0) {
       return res.status(409).json({ message: "이미 가입된 이메일입니다." });
@@ -30,8 +32,8 @@ export default async function handler(req, res) {
     const passwordHash = await bcrypt.hash(password, 10);
 
     const inserted = await sql`
-      INSERT INTO users (email, name, affiliation, password, role)
-      VALUES (${normalizedEmail}, ${name}, ${affiliation}, ${passwordHash}, 'user')
+      INSERT INTO users (email, name, affiliation, password, role, status)
+      VALUES (${normalizedEmail}, ${name}, ${affiliation}, ${passwordHash}, 'user', 'pending')
       RETURNING id, email, name, affiliation, role
     `;
 

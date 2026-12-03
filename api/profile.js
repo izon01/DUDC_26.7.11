@@ -9,7 +9,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ message: "Method Not Allowed" });
   }
 
-  const authUser = requireAuth(req, res);
+  const authUser = await requireAuth(req, res);
   if (!authUser) return;
 
   const { affiliation, password } = req.body ?? {};

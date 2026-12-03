@@ -3,7 +3,7 @@ import { ensureSchema } from "../_lib/db.js";
 import { requireAdmin } from "../_lib/auth.js";
 
 export default async function handler(req, res) {
-  const admin = requireAdmin(req, res);
+  const admin = await requireAdmin(req, res);
   if (!admin) return;
 
   // Skip on GET (hot path) — see culture-posts.js for the same reasoning.
@@ -21,7 +21,7 @@ export default async function handler(req, res) {
   if (req.method === "GET") {
     try {
       const result = await sql`
-        SELECT id, email, name, affiliation, role, created_at AS "createdAt"
+        SELECT id, email, name, affiliation, role, status, created_at AS "createdAt"
         FROM users
         ORDER BY created_at DESC
       `;
@@ -36,23 +36,30 @@ export default async function handler(req, res) {
     const { id } = req.query;
     if (!id) return res.status(400).json({ message: "id가 필요합니다." });
 
-    const { role } = req.body ?? {};
-    if (role !== "admin" && role !== "user") {
+    // { status: "active" } approves a pending sign-up; { role } changes rights.
+    const { role, status } = req.body ?? {};
+    const isApproval = status === "active";
+    if (!isApproval && role !== "admin" && role !== "user") {
       return res.status(400).json({ message: "role은 admin 또는 user여야 합니다." });
     }
 
     // Stop an admin from stripping their own admin role — that would lock
     // them (and potentially everyone else) out of this page with no way back
     // in short of a direct DB edit.
-    if (String(id) === String(admin.id) && role !== "admin") {
+    if (!isApproval && String(id) === String(admin.id) && role !== "admin") {
       return res.status(400).json({ message: "본인의 관리자 권한은 스스로 회수할 수 없습니다." });
     }
 
     try {
-      const result = await sql`
-        UPDATE users SET role = ${role} WHERE id = ${id}
-        RETURNING id, email, name, affiliation, role, created_at AS "createdAt"
-      `;
+      const result = isApproval
+        ? await sql`
+            UPDATE users SET status = 'active' WHERE id = ${id}
+            RETURNING id, email, name, affiliation, role, status, created_at AS "createdAt"
+          `
+        : await sql`
+            UPDATE users SET role = ${role} WHERE id = ${id}
+            RETURNING id, email, name, affiliation, role, status, created_at AS "createdAt"
+          `;
       if (result.rows.length === 0) {
         return res.status(404).json({ message: "사용자를 찾을 수 없습니다." });
       }
