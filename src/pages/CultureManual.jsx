@@ -87,7 +87,7 @@ export default function CultureManual() {
 
     async function loadGuides() {
       try {
-        const res = await fetch("/api/culture-posts");
+        const res = await fetch("/api/culture-posts", { headers: { Authorization: `Bearer ${token}` } });
         const data = await parseJsonSafely(res);
         if (!res.ok) throw new Error(data.message || "포스트를 불러오지 못했습니다.");
         if (cancelled) return;

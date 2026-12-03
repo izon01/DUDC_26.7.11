@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 import { getCache, setCache } from "../utils/resourceCache";
 import { parseJsonSafely } from "../utils/http";
 import FeedbackButton from "./FeedbackButton";
@@ -24,15 +25,15 @@ function isRecent(iso) {
   return Date.now() - new Date(iso).getTime() < NEW_WINDOW_MS;
 }
 
-async function fetchManuals() {
-  const res = await fetch("/api/manual-documents");
+async function fetchManuals(token) {
+  const res = await fetch("/api/manual-documents", { headers: { Authorization: `Bearer ${token}` } });
   const data = await parseJsonSafely(res);
   if (!res.ok) throw new Error(data.message || "매뉴얼 목록을 불러오지 못했습니다.");
   return data.documents;
 }
 
-async function fetchLatestCulturePosts() {
-  const res = await fetch(`/api/culture-posts?latest=${LATEST_COUNT}`);
+async function fetchLatestCulturePosts(token) {
+  const res = await fetch(`/api/culture-posts?latest=${LATEST_COUNT}`, { headers: { Authorization: `Bearer ${token}` } });
   const data = await parseJsonSafely(res);
   if (!res.ok) throw new Error(data.message || "포스트 목록을 불러오지 못했습니다.");
   return data.posts;
@@ -41,6 +42,7 @@ async function fetchLatestCulturePosts() {
 // Paints from the in-memory cache when there is one, then always refetches so
 // the home page never shows a list older than the page load.
 function useLatestList(cacheKey, fetchList) {
+  const { token } = useAuth();
   const [state, setState] = useState(() => {
     const cached = getCache(cacheKey);
     return { items: cached ?? [], isLoading: !cached, error: "" };
@@ -48,7 +50,7 @@ function useLatestList(cacheKey, fetchList) {
 
   useEffect(() => {
     let cancelled = false;
-    fetchList()
+    fetchList(token)
       .then((items) => {
         setCache(cacheKey, items);
         if (!cancelled) setState({ items, isLoading: false, error: "" });
@@ -59,7 +61,7 @@ function useLatestList(cacheKey, fetchList) {
     return () => {
       cancelled = true;
     };
-  }, [cacheKey, fetchList]);
+  }, [cacheKey, fetchList, token]);
 
   return state;
 }

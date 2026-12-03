@@ -491,7 +491,7 @@ export default function ManualBoard() {
 
     async function loadDocuments() {
       try {
-        const res = await fetch("/api/manual-documents");
+        const res = await fetch("/api/manual-documents", { headers: { Authorization: `Bearer ${token}` } });
         const data = await parseJsonSafely(res);
         if (!res.ok) throw new Error(data.message || "매뉴얼 목록을 불러오지 못했습니다.");
         if (cancelled) return;

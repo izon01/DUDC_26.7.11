@@ -2,7 +2,7 @@ import { sql } from "@vercel/postgres";
 import { randomUUID } from "node:crypto";
 import { put, del } from "@vercel/blob";
 import { ensureSchema } from "./_lib/db.js";
-import { requireAdmin } from "./_lib/auth.js";
+import { requireAdmin, requireAuth } from "./_lib/auth.js";
 import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MB } from "./_lib/uploadLimits.js";
 
 const ALLOWED_EXTENSIONS = new Set(["pdf", "hwp", "hwpx", "docx", "xlsx"]);
@@ -150,6 +150,8 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "GET") {
+    if (!requireAuth(req, res)) return;
+
     try {
       let documents;
       try {

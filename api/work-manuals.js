@@ -1,7 +1,7 @@
 import { sql } from "@vercel/postgres";
 import { randomUUID } from "node:crypto";
 import { batchUpdateWorkManualOrder, ensureSchema } from "./_lib/db.js";
-import { requireAdmin } from "./_lib/auth.js";
+import { requireAdmin, requireAuth } from "./_lib/auth.js";
 import { normalizeSpreads } from "./_lib/spreads.js";
 
 const CHAPTER_COUNT = 8;
@@ -30,6 +30,8 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "GET") {
+    if (!requireAuth(req, res)) return;
+
     try {
       const result = await sql`
         SELECT id, title, spreads, category, created_at AS "createdAt"

@@ -373,7 +373,7 @@ export default function WorkManual() {
 
     async function loadManuals() {
       try {
-        const res = await fetch("/api/work-manuals");
+        const res = await fetch("/api/work-manuals", { headers: { Authorization: `Bearer ${token}` } });
         const data = await parseJsonSafely(res);
         if (!res.ok) throw new Error(data.message || "매뉴얼을 불러오지 못했습니다.");
         if (cancelled) return;

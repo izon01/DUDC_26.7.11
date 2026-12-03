@@ -22,6 +22,8 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "GET") {
+    if (!requireAuth(req, res)) return;
+
     const { id } = req.query;
 
     if (id) {

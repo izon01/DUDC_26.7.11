@@ -1,7 +1,7 @@
 import { sql } from "@vercel/postgres";
 import { randomUUID } from "node:crypto";
 import { batchUpdateSortOrder, ensureSchema } from "./_lib/db.js";
-import { requireAdmin } from "./_lib/auth.js";
+import { requireAdmin, requireAuth } from "./_lib/auth.js";
 
 // PUT/DELETE target a single post via ?id=<uuid> rather than a
 // /culture-posts/[id] dynamic route file, since vercel dev's local routing
@@ -22,6 +22,8 @@ export default async function handler(req, res) {
   }
 
   if (req.method === "GET") {
+    if (!requireAuth(req, res)) return;
+
     try {
       // `?latest=<n>` is the home page's light read: just the newest n pages
       // (id/title/date, no body HTML) instead of the whole ordered tree.

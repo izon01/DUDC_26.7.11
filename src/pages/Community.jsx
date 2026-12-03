@@ -303,7 +303,7 @@ export default function Community() {
 
     async function loadPosts() {
       try {
-        const res = await fetch("/api/community");
+        const res = await fetch("/api/community", { headers: { Authorization: `Bearer ${token}` } });
         const data = await parseJsonSafely(res);
         if (!res.ok) throw new Error(data.message || "게시글을 불러오지 못했습니다.");
         if (cancelled) return;
@@ -332,7 +332,7 @@ export default function Community() {
 
     async function loadDetail() {
       try {
-        const res = await fetch(`/api/community?id=${selectedPostId}`);
+        const res = await fetch(`/api/community?id=${selectedPostId}`, { headers: { Authorization: `Bearer ${token}` } });
         const data = await parseJsonSafely(res);
         if (!res.ok) throw new Error(data.message || "게시글을 불러오지 못했습니다.");
         if (cancelled) return;
