@@ -281,13 +281,7 @@ function Bookshelf({ onSelect }) {
         {/* Champion Hero Banner — same component/regs as every other page */}
         <HeroBanner
           title="모두가 같은 기준으로 일합니다"
-          subtitle={
-            <>
-              DUDC인이라면 알아야 할 공통업무를 담았습니다.
-              <br />
-              생소한 업무도 하나씩 차근차근 따라 해 보세요.
-            </>
-          }
+          lines={["DUDC인이라면 알아야 할 공통업무를 담았습니다.", "생소한 업무도 하나씩 차근차근 따라 해 보세요."]}
           imageSrc="/img7.png"
           imageAlt="Welcome"
         />

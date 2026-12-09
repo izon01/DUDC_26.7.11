@@ -650,7 +650,10 @@ export default function ManualBoard() {
         {/* Hero Banner */}
         <HeroBanner
           title="내 업무의 모든 것, 필요한 순간 바로 확인"
-          subtitle="내 업무에 딱 맞는 절차와 처리 방법을 찾아 바로 적용해 보세요."
+          lines={[
+            "담당 업무별 세부 절차와 처리 방법을 상세히 안내합니다.",
+            "내 업무에 딱 맞는 개별 업무매뉴얼을 빠르게 찾아 바로 적용해 보세요.",
+          ]}
           imageSrc="/img4.png"
           imageAlt="업무매뉴얼"
           className="mt-4"

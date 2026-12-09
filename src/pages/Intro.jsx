@@ -101,8 +101,8 @@ export default function Intro() {
         <div className="max-w-container_max_width mx-auto px-4 md:px-8 lg:px-16 py-8 pb-16">
           {/* Hero Banner */}
           <HeroBanner
-            title="일의 기본부터 노하우까지, 필요한 모든 것을 한 곳에서"
-            subtitle="공통업무부터 선배의 노하우, 개별 매뉴얼까지 한 곳에 모았습니다."
+            title="일의 기본부터 노하우까지"
+            lines={["필요한 모든 것을 한 곳에서", "공통업무부터 선배의 노하우, 개별 매뉴얼까지 한 곳에 모았습니다."]}
             imageSrc="/img2.png"
             imageAlt="업무 첫걸음 서재"
           />

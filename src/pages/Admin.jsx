@@ -370,14 +370,8 @@ export default function Admin() {
       <main className="flex-1">
         <div className="max-w-container_max_width mx-auto px-4 md:px-8 lg:px-16 py-8 pb-16">
           <HeroBanner
-            title={
-              <>
-                관리자 콘솔에서
-                <br />
-                DUDC를 운영하세요.
-              </>
-            }
-            subtitle="가입자 현황을 확인하고 유저 권한을 관리할 수 있습니다."
+            title="관리자 콘솔에서 DUDC를 운영하세요."
+            lines={["가입자 현황을 확인하고", "유저 권한을 관리할 수 있습니다."]}
             imageSrc="/img1.png"
             imageAlt="관리자"
           />
