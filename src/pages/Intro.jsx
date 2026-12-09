@@ -102,7 +102,7 @@ export default function Intro() {
           {/* Hero Banner */}
           <HeroBanner
             title="일의 기본부터 노하우까지"
-            lines={["필요한 모든 것을 한 곳에서", "공통업무부터 선배의 노하우, 개별 매뉴얼까지 한 곳에 모았습니다."]}
+            lines={["필요한 모든 것을 한 곳에서 만나보세요.", "공통업무부터 선배의 노하우, 개별 매뉴얼까지 담았습니다."]}
             imageSrc="/img2.png"
             imageAlt="업무 첫걸음 서재"
           />
