@@ -14,20 +14,21 @@ const CACHE_KEY = "manual-documents-v2";
 
 const DEPARTMENTS = [
   "기획혁신실",
+  "미래전략실",
   "안전관리실",
   "경영지원처",
-  "미래공간개발처",
   "도시개발처",
   "공공건축처",
   "보상판매처",
   "주거복지처",
+  "대공원건설사업단",
   "U레포츠센터",
   "청렴감사실",
 ];
 const FILTER_CATEGORIES = ["전체", ...DEPARTMENTS];
 
-// Split into two explicit rows of 6 and 5 so the second row centers on its
-// own content instead of trailing off left-aligned under one flex-wrap run.
+// Split into two explicit rows of 6 so each row centers on its own content
+// instead of trailing off left-aligned under one flex-wrap run.
 const CATEGORY_FILTER_ROW_1 = FILTER_CATEGORIES.slice(0, 6);
 const CATEGORY_FILTER_ROW_2 = FILTER_CATEGORIES.slice(6);
 
@@ -38,13 +39,14 @@ const CATEGORY_FILTER_ROW_2 = FILTER_CATEGORIES.slice(6);
 // from a `color` variable.
 const CATEGORY_BADGE_STYLES = {
   기획혁신실: { emoji: "💡", className: "bg-indigo-50 text-indigo-700" },
+  미래전략실: { emoji: "🚀", className: "bg-purple-50 text-purple-700" },
   안전관리실: { emoji: "🛡️", className: "bg-orange-50 text-orange-700" },
   경영지원처: { emoji: "🤝", className: "bg-blue-50 text-blue-700" },
-  미래공간개발처: { emoji: "🚀", className: "bg-purple-50 text-purple-700" },
   도시개발처: { emoji: "🏙️", className: "bg-teal-50 text-teal-700" },
   공공건축처: { emoji: "🏗️", className: "bg-amber-50 text-amber-700" },
   보상판매처: { emoji: "💰", className: "bg-green-50 text-green-700" },
   주거복지처: { emoji: "🏠", className: "bg-rose-50 text-rose-700" },
+  대공원건설사업단: { emoji: "🌳", className: "bg-lime-50 text-lime-700" },
   U레포츠센터: { emoji: "⚽", className: "bg-sky-50 text-sky-700" },
   청렴감사실: { emoji: "⚖️", className: "bg-slate-100 text-slate-700" },
 };

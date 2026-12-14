@@ -149,6 +149,12 @@ body {
   min-height: 400px;
 }
 
+/* Keep Korean words whole when lines wrap. CKEditor's stylesheet sets
+   word-break on .ck-content and would otherwise override `break-keep`. */
+.ck-content.break-keep {
+  word-break: keep-all;
+}
+
 /* CKEditor 5 doesn't ship its own heading typography — restore the sizes
    Tailwind's preflight reset strips from h1-h3 (used by the Heading plugin),
    scoped under .ck-content so both the live editable surface and the
